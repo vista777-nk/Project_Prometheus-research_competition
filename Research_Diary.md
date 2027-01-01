@@ -1424,3 +1424,25 @@
 [^1]: **air_ground_drone_sitl** 是 `air_ground_drone_bringup` 的早期命名。2026-07-25 全局重构中统一改名，旧名称保留在日记中仅供历史追溯。
 
 [^2]: **air_ground_car_sim** 是 `air_ground_car_bringup` 的早期命名。同上，于 2026-07-25 重构中统一为 `air_ground_car_bringup`。
+
+## 2027-01-02 · T-020　Pi 5 首次台架接收准备
+
+- **发现**　负责人确认一台 Pi 5（8 GB + 32 GB）已上线，STM32F407VET6、相机已接入。
+  物理连接不能确认 USART1 协议或成像。正式 base 仍要求根分区至少 54 GiB。
+- **实现**　从 dev 的 a90cf77 切出 `feat/pi5-bench-preflight`。f170368 新增
+  `src/deployment/healthcheck/check_pi_bench.py` 和 [首检指南](docs/experiments/pi5-bench.md)，
+  扩展 `src/deployment/test/test_pi_preflight.py`，更新 README、CLAIMS 和两份交接书。
+  台架退出码与正式 base 判据分列，未修改安装器、部署门禁、设备映射或固件。
+- **实测**　Windows / Git Bash、Python 3.13.18、MinGW。按指南的目录清单在本地独立稀疏检出
+  336 个跟踪文件，`bash src/deployment/test/test-serial-loopback.sh --self-test` 10/10，
+  `python src/deployment/test/test_pi_preflight.py` 35/35（新增 7 条），均返回 0。
+  `mingw32-make -C src/firmware/stm32_mecanum test` 80/80，
+  `python -m pytest src/air_ground_car_bringup/test/host -q` 81/81。
+  `mingw32-make smoke-phase1` 64 通过、0 失败、1 SKIP（缺 pymavlink），退出 0。
+- **失败与跳过**　`bash src/deployment/validate.sh` 改动前 51/2/2，改动后 52/2/2，
+  两次退出 1。T-007 的入口模式 9 例、服务器部署 1 例失败，缺 pymavlink 及 systemd-analyze 跳过。
+  初次 flake8 检出测试行长 121，换行后两份改动的 Python 文件按 120 字符复测 0 条。
+  负向实测：在 Windows 执行 `python src/deployment/healthcheck/check_pi_bench.py --json`
+  因无 Linux 主机信息返回 1。测试中空相机列表、超时、控制台占用均 FAIL，缺相机工具为 SKIP。
+- **小结与下一步**　仅有主机侧证据。待负责人在 Pi 核对版本、运行首检并保留退出码。
+  未运行实机串口、图像采集、ROS、Gazebo、E2E 和固件烧录。H1/H6/H11 未关闭。分支待审查，暂不合并。
