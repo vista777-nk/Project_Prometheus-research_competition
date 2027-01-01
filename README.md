@@ -18,6 +18,10 @@
 
 ---
 
+**Pi 5（8 GB + 32 GB）首次接收**　见[台架首检指南](./docs/experiments/pi5-bench.md)。
+已在仓库根目录时运行 `python3 -B src/deployment/healthcheck/check_pi_bench.py`。
+只盘点主机、串口候选与相机，不安装服务。正式部署仍要求标称 64 GB 卡。
+
 ## 这是什么？
 
 一套**空地联合具身智能仿真与研究平台**。无人机 (PX4 SITL) + 地面车 (差速/麦轮双底盘) + 实验室服务器，通过 ROS 通信，在 Gazebo 中实现完整的数字孪生仿真。
